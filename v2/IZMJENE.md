@@ -1099,3 +1099,8 @@ Test na DEV 1290 (firma Đoris, korisnik djoris_admin), u pregledaču. Samo test
 ### Nije testirano
 - ODI (preskočeno po dogovoru);
 - ODM za sredstvo nastalo iz skladišta: laptopi iz ODS su podaci drugog testa, nisam ih dirao.
+
+## Test 25.11.2026 – svi moduli (Claude, grana claude/test-r26)
+- Samo test, kod nije mijenjan. Dnevnik: `v2/docs/test-2026-11-25-rezultati.md`.
+- Popunjen test plan i izvještaj o greškama (30 nalaza, 9 × P1) predati korisniku (folder Testiranje).
+- Najvažnije P1: ORK neočekivana greška; storno ORS/OSJ nemoguć; popis pogrešno knjig. stanje (000003/VP001); brisanje partnera sa dokumentima; KUF iz kalkulacije se otključava; KO se ne snima; brisanje plaćene IF u pripremi; fizičko lice se ne snima; dupli konta u LOV-u.
