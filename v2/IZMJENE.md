@@ -1110,3 +1110,4 @@ Test na DEV 1290 (firma Đoris, korisnik djoris_admin), u pregledaču. Samo test
 - 7 × P1: lost update na formama; SB i JM se mijenjaju na artiklu sa prometom; otključavanje ulaza → negativno stanje; `apex.message.showErrors` override u finansije-ui.js puca (tihe greške, Proizvodnja); normativ stavke se ne snimaju; zaključeni IRI-0001 vraćen u pripremu bez traga.
 
 - 29.11.2026 (claude/test-r26): Test R60 – narudžbenice, ugovori, investicije, stavke/partneri, zalihe; nalazi E-20…E-36 (1×P1 ITP se ne otvara – HTTP 400). Dnevnik: v2/docs/test-2026-11-29-r60.md. Bez izmjena koda.
+- 29.11.2026 (claude/test-r26): Test R60b – avansi, UF u EUR, OS otpis, cjenovnici, skladišta, maloprodaja, predračun-rezervacija; nalazi E-37…E-48 (3×P2). Dnevnik dopunjen. Bez izmjena koda.
