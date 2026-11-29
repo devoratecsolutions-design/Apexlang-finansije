@@ -1104,3 +1104,7 @@ Test na DEV 1290 (firma Đoris, korisnik djoris_admin), u pregledaču. Samo test
 - Samo test, kod nije mijenjan. Dnevnik: `v2/docs/test-2026-11-25-rezultati.md`.
 - Popunjen test plan i izvještaj o greškama (30 nalaza, 9 × P1) predati korisniku (folder Testiranje).
 - Najvažnije P1: ORK neočekivana greška; storno ORS/OSJ nemoguć; popis pogrešno knjig. stanje (000003/VP001); brisanje partnera sa dokumentima; KUF iz kalkulacije se otključava; KO se ne snima; brisanje plaćene IF u pripremi; fizičko lice se ne snima; dupli konta u LOV-u.
+
+## ERP test 29.11.2026 (Claude, grana claude/test-r26)
+- Samo test, kod nije mijenjan. Katalog: `v2/docs/test-2026-11-29-katalog.md`, nalazi: `v2/docs/test-2026-11-29-erp.md`.
+- 7 × P1: lost update na formama; SB i JM se mijenjaju na artiklu sa prometom; otključavanje ulaza → negativno stanje; `apex.message.showErrors` override u finansije-ui.js puca (tihe greške, Proizvodnja); normativ stavke se ne snimaju; zaključeni IRI-0001 vraćen u pripremu bez traga.
