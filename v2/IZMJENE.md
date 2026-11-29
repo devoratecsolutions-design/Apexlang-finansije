@@ -1112,3 +1112,4 @@ Test na DEV 1290 (firma Đoris, korisnik djoris_admin), u pregledaču. Samo test
 - 29.11.2026 (claude/test-r26): Test R60 – narudžbenice, ugovori, investicije, stavke/partneri, zalihe; nalazi E-20…E-36 (1×P1 ITP se ne otvara – HTTP 400). Dnevnik: v2/docs/test-2026-11-29-r60.md. Bez izmjena koda.
 - 29.11.2026 (claude/test-r26): Test R60b – avansi, UF u EUR, OS otpis, cjenovnici, skladišta, maloprodaja, predračun-rezervacija; nalazi E-37…E-48 (3×P2). Dnevnik dopunjen. Bez izmjena koda.
 - 29.11.2026 (claude/test-r26): Test R60c – kalkulacija sa zavisnim troškovima, PDB/KO povrati, nivelacija, popis, revers/ISI; nalazi E-49…E-58 (1×P2). Bez izmjena koda.
+- 30.11.2026 (claude/test-r26): Test R60d – sitni inventar (RSZ/RSR), SB na stanju, FDK, PVI/UVI, storno plaćene fakture, istekli predračun, istorija cijena, korisnici skladišta, OS izmjena podataka, ODS; nalazi E-59…E-66 (2×P2). Bez izmjena koda.
