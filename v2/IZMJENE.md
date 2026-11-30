@@ -1135,8 +1135,7 @@ Test na DEV 1290 (firma Đoris, korisnik djoris_admin), u pregledaču. Samo test
   - brisanje matičnih podataka;
   - datumi;
   - decimalne količine.
-- Nove greške E-87 – E-92. Najvažnije:
-  - E-89 (P1): partner koji se koristi u dokumentima može se obrisati;
+- Nove greške E-87, E-88, E-90 – E-92. Najvažnije:
   - E-87, E-88 (P2): storno UF sa aktivnim KO/uplatom i storno iskorištenog ulaznog avansa.
-- E-85 je povučen (nije greška).
+- E-85 je povučen (nije greška). Brisanje partnera sa dokumentima isključeno iz nalaza (rješava se FK u bazi).
 - Rad je prekinut istekom sesije.
