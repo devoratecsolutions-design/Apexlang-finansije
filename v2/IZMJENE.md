@@ -1114,3 +1114,15 @@ Test na DEV 1290 (firma Đoris, korisnik djoris_admin), u pregledaču. Samo test
 - 29.11.2026 (claude/test-r26): Test R60c – kalkulacija sa zavisnim troškovima, PDB/KO povrati, nivelacija, popis, revers/ISI; nalazi E-49…E-58 (1×P2). Bez izmjena koda.
 - 30.11.2026 (claude/test-r26): Test R60d – sitni inventar (RSZ/RSR), SB na stanju, FDK, PVI/UVI, storno plaćene fakture, istekli predračun, istorija cijena, korisnici skladišta, OS izmjena podataka, ODS; nalazi E-59…E-66 (2×P2). Bez izmjena koda.
 - 30.11.2026 (claude/test-r26): Test R60e – aneks/raskid ugovora, narudžba kupca, KO, trebovanje, zaključan period, sigurnost, izvodi; nalazi E-67…E-76 (2×P1: KO se ne zaključuje – regresija; stranica Izvodi u petlji). Bez izmjena koda.
+
+### Test R60g (30.11.2026) – nastavak ERP testa (claude/test-r26)
+- Testirano:
+  - MP kalkulacija bez fakture;
+  - ulazni avans, knjižno odobrenje i knjižno zaduženje dobavljača;
+  - popis sitnog inventara u upotrebi;
+  - ZSA, REZ, PST, PIV/UIV, RSV/RSVP, PSI.
+- Nove greške E-77 – E-86. Najvažnije:
+  - E-83 (P2): MP kalkulacija bez KUF-a ignoriše vrijednost prijemnice;
+  - E-77 (P2): PST usred godine na skladištu sa prometom;
+  - E-78 (P2): PSI prezadužuje robu sa reversa.
+- Dnevnik: v2/docs/test-2026-11-29-r60.md. Kod aplikacije nije mijenjan.
