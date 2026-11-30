@@ -1126,3 +1126,17 @@ Test na DEV 1290 (firma Đoris, korisnik djoris_admin), u pregledaču. Samo test
   - E-77 (P2): PST usred godine na skladištu sa prometom;
   - E-78 (P2): PSI prezadužuje robu sa reversa.
 - Dnevnik: v2/docs/test-2026-11-29-r60.md. Kod aplikacije nije mijenjan.
+
+### Test R60h (30.11.2026) – dodatni slučajevi (claude/test-r26)
+- Testirano:
+  - storno UF sa vezama;
+  - drugo knjižno odobrenje;
+  - uračunavanje i storno ulaznog avansa;
+  - brisanje matičnih podataka;
+  - datumi;
+  - decimalne količine.
+- Nove greške E-87 – E-92. Najvažnije:
+  - E-89 (P1): partner koji se koristi u dokumentima može se obrisati;
+  - E-87, E-88 (P2): storno UF sa aktivnim KO/uplatom i storno iskorištenog ulaznog avansa.
+- E-85 je povučen (nije greška).
+- Rad je prekinut istekom sesije.
