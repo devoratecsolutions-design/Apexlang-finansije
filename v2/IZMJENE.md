@@ -866,3 +866,276 @@ Za samo R22–R25 na bazi koja već ima R21: `16` (SIF) → `11` → `12` → `1
 4. Zatim korisnik bira sljedeću temu: knjiženje dokumenata skladišta (sa RUC) ili prerada starih robnih stranica (p372, p350–p363).
 
 **Pravila za nastavak:** prije rada `git pull`. Zauzete fajlove i broj sljedeće SQL skripte (**22**) upisati u `RADNI_ZADACI.md`. Raditi na grani `claude/...`, a izmjene slati kroz PR. `finansije-v2.zip` se regeneriše samo na `main`. Na stranici 371 nove izvještaje dodavati samo preko `gen_p371_izvjestaji.py`.
+
+## Test Zalihe robe / Materijal i oprema – korak R26 (06.11. i 09.11.2026)
+Test na DEV 1290 (firma Đoris, korisnik djoris_admin), u pregledaču. Samo test – kod nije mijenjan; nalazi su za sljedeći korak ispravki.
+
+**Napomena o podacima:** DEV je između 06.11. i 09.11. očišćen (ostalo samo skladište VP001), pa su materijalni tokovi testirani 06.11. na skladištu TST26M (više ne postoji), a robni tokovi, narudžbenica, popis, izvještaji i izlazna faktura 09.11. na VP001. Na DEV-u su ostali test zapisi (opis „TEST R26“): PR/0002/2026/VP001, KALK/000002/2026/VP001, PDB-000001, FDK-000001, POP-000001 + RIM-000001, KIF/00003/2026 + OTP-000002 (sve VP001), stavka 000018 je obrisana čišćenjem.
+
+### Provjereno – radi ispravno
+- **Skladišta i stavke:** novo skladište, dodavanje korisnika, osvježavanje liste; nova stavka (prijedlog šifre); KPI vrijednosti zaliha = zbir skladišta (177.683 KM, odnosno 61.189 KM).
+- **Cjenovnik (ručno):** marža → VPC / MPC i MPC → VPC / marža (npr. MPC 15 → VPC 12,82, marža 28,20 %; MPC 18 → 15,38 / 28,17 %), snimanje u VP i MP cjenovnik.
+- **Prijemnica:** decimalna količina i cijena sa zarezom (100,5 × 2,35 = 236,18), zbir, broj po skladištu.
+- **Prijemnica iz narudžbenice (novo):** izbor dobavljača nudi njegove narudžbenice; region „Stavke ugovora / narudžbenice“ sa naručeno / primljeno / raspoloživo; djelimično preuzimanje (1 + 2 od 5) sa cijenom sa rabatom.
+- **Kalkulacija – materijalno:** red prijemnice se popunjava odmah, način „Ručno – cijena sa prijemnice“, zavisni trošak po vrijednosti (100 KM → 18,29 / 46,47 / 35,24), nabavne cijene (2,532 / 323,235 / 49,024), zaključavanje → stanje 1.391,18 KM.
+- **Kalkulacija – robno (VP):** nova zajednička prosječna (2 × 20.000 + 2 × 3.400) / 4 = 11.700, novi red cjenovnika „Kalkulacija KALK/000002“, VPC / MPC zadržani, stanje 4 × 11.700 = 46.800.
+- **Dokumenti:** IZD (cijena = prosječna, zaključavanje, storno → IZD-000002), RAS, MPR (količina veća od raspoložive → poruka i vraćeno na 0) → MPP preuzimanje (zaključen), REV i region „Preostalo za povrat“ na REVP, PDB (po cijeni iz cjenovnika), FDK (+300 mijenja vrijednost, ne količinu).
+- **Popis zaliha (novi, 364–366) i na robnom skladištu:** otvaranje za VP001, popisano, sažetak (višak / manjak), zaključavanje → RIM-000001 zaključen.
+- **Izvještaji 371 (svih 13):** učitavaju se bez greške; stanje na dan, promet po artiklima i kartica artikla se slažu sa dokumentima (licence: ulaz 47.100, izlaz 23.500, krajnje 23.600).
+- **Izlazna faktura → otpremnica (novo):** cijena = VPC 22.000, PDV 17 %, uz fakturu nastaje OTP-000002, zaključavanje fakture zaključuje otpremnicu i skida robu.
+
+### Greške – važne
+1. **Ručni FDK na veleprodajnom skladištu ne mijenja zajedničku prosječnu u cjenovniku.** Licence: poslije FDK +300 prosjek skladišta je 11.800, a cjenovnik ostaje 11.700. Izlazi uzimaju 11.700 (PDB, otpremnica), a RIM iz popisa 11.800. U tabeli dokumenta prije snimanja piše 11.800, poslije snimanja 11.700. Rezultat: na zalihi ostaje 1 komad vrijedan 11.900 umjesto 11.700 (razlika 200 KM). FDK u veleprodaji treba da prođe kroz isti mehanizam kao kalkulacija (novi red cjenovnika), a RIM u veleprodaji treba da koristi cijenu iz cjenovnika.
+2. **Prijemnica iz narudžbenice ne provjerava limit ni duplikat.** Drugo „Preuzmi označene“ dodaje isti artikal kao novu stavku i prima više od raspoloživog (4 kad je ostalo 3, ukupno 6 od 5 naručenih). Snimanje prolazi.
+3. **Poslije toga region narudžbenice i dalje pokazuje „Primljeno 2“** (ne 6) – drugi red se ne uračunava.
+4. **Poslovni partneri (p10):** u koloni partnera se vidi neobrađen šablon `{if PIB/} PIB … {endif/}`.
+5. **Robni izvještaji (stara stranica 372):** „Stanje skladišta na dan“ nema vrijednosti u kolonama Stanje i Saldo; „Kartica robe“ i „Pregled dokumenata“ nemaju tip kretanja za v2 vrste; četiri izvještaja (rezervisana roba, stanje po prodajnim mjestima, prodaja po prodajnim mjestima, trgovačka knjiga) ne prikazuju ništa, ni poruku „nema podataka“. Izvještaji 371 rade i za robna skladišta – meni Zalihe robe → Izvještaji i dalje vodi na 372.
+6. **Izlazne fakture (lista 50):** faktura u pripremi ima status „Za knjiženje“, a „U pripremi“ stoji u koloni Naplata.
+
+### Greške – sitnije / izgled
+7. Stavka (p22): polje Klasa prikazuje ID („70“) umjesto naziva za klasu iz grupe (IPHONE – Mobilni telefoni).
+8. Dvije stavke sa istom šifrom 000010 (stari podaci prije čišćenja) – šifra stavke nije jedinstvena.
+9. Izlazni dokumenti (IZD, RAS): „Mjesto troška *“ ima zvjezdicu i kad firma nije u dvojnom knjigovodstvu – dokument se snima i zaključava bez njega.
+10. Potvrda zaključavanja kalkulacije u materijalnom modulu govori o robi, robnom skladištu i cjenovniku.
+11. Izbor vrste dokumenta nudi „Višak sitnog inventara kod radnika“ (VSR), deaktiviranu u R19.
+12. FDK: kolona „Serijski br.“ je i dalje vidljiva (R24: bez SB); dvije kolone iznosa sa istom vrijednošću; u kartici artikla iznos FDK stoji u koloni Cijena.
+13. Robni meni: „Popis“ vodi na stari popis (360), a novi popis (364) radi i za robna skladišta; „Nivelacije cijena“ (350) je stara stranica.
+14. Narudžbenice (lista): kolona Ugovor prikazuje „:“ kad ugovora nema; lista ne prikazuje primljenu količinu; status ostaje „Otvorena“ i poslije djelimičnog prijema.
+15. Engleski tekstovi: naslov potvrde „Confirmation“, popup lista „Search“ / „Show More“, paginacija „row(s) 1 - 16 of 16“ (stavke, cjenovnici, narudžbenice).
+16. Format brojeva nije ujednačen: KPI 177.683 KM (tačka za hiljade), liste 15,937.50; cijena na listi prenosa 2,53, na dokumentu 2,532; sastav nabavne cijene 5 decimala (2,35005).
+17. Naslov novog dokumenta: „Nova izdatnica“ / „Nova prijemnica“, ali „Novi dokument: Rashod“, „Novi dokument: Međuskladišni prenos“.
+18. Novo skladište: kreator se ne dodaje automatski kao korisnik.
+19. Poruke uspjeha se ponavljaju („Cijena je snimljena.Cijena je snimljena u cjenovnik…“, „Kalkulacija je snimljena. Kalkulacija je zaključena…“).
+20. Datum unosa cijene u cjenovniku je u UTC (12:02 umjesto 13:02).
+21. Stanje skladišta (313): kolona Grupa je prazna. Cjenovnik: usluga bez nabavne cijene prikazuje prazno umjesto 0,00.
+22. Radnici (stara stranica 140): email prikazan sa velikim slovima („Rdjordjije.1991@Gmail.Com“), zaglavlje „Oraganizacione“.
+23. **Pitanje:** prijemnica prima 100,5 za JM Komad – da li komad smije biti decimalan?
+
+### Nije testirano (nema podataka poslije čišćenja DEV-a)
+Maloprodaja (NIVM, UVM „Čeka MPC“, PMV / UMV) – nema maloprodajnog skladišta; zajednički prosjek sa više VP skladišta (FDK usklađivanje); serijski brojevi; ZSA; IOS / ISI / PSI / popis SI; otključavanje kalkulacije. Za ove tokove na DEV-u treba otvoriti MP skladište, drugo VP skladište i materijalno skladište.
+
+### Prijedlog sljedećeg koraka (R27)
+Ispraviti 1–3 (vrijednost zaliha i limit narudžbenice), zatim 4–6, pa sitnije. Prije toga dogovoriti sa agentom za izlazne fakture ko ispravlja 6 i zajedničke fajlove (12_rm_pkg, 21_rm_cjenovnik, p331).
+
+### R26 – dopuna 09.11.2026: maloprodaja, izlazne fakture, ugovori i narudžbenice
+Novi test zapisi na DEV-u: cjenovnik TMP26 (maloprodajni), skladište MP26 – TEST R26 maloprodaja, PVM-000001/VP001 (licenca na MP26, čeka prijem), UG/0001/2025 (ugovor sa ESSCOM, 57.500 KM), NK-0001/2026 (narudžbenica kupca), KIF/00004 (stornirana storno fakturom KIF/00005), KIF/00006 (usluga po ugovoru, 200 KM).
+
+**Radi ispravno**
+- Novi maloprodajni cjenovnik i novo robno skladište sa njim (tip Robno → polje Cjenovnik).
+- Prenos robe u maloprodaju (PVM) sa VP001: cijena izlaza = preostala vrijednost (11.900 za zadnji komad), zaključen, „Čeka prijem na skladištu MP26“.
+- Ugovor sa kupcem: stavke (60.000 – 5 % = 57.000 + 10 × 50 = 57.500), zaključavanje → „Važi“; fakturisano se prati (200 KM, 0,3 %), KPI aktivnih ugovora.
+- Narudžbenica kupca po ugovoru: cijena i rabat iz ugovora, zaključavanje → „Otvorena“.
+- Izlazna faktura po narudžbenici / ugovoru: region „Stavke ugovora / narudžbenice“, preuzimanje, provjera „Po ugovoru je … raspoloživo još 1 – količina ne može biti veća“; uz fakturu nastaje otpremnica; zaključavanje i storno (storno faktura iste vrste, otpremnica stornirana, roba vraćena, fakturisano po ugovoru vraćeno na 0).
+
+**Greške – važne**
+24. **[BLOKIRA] Dodavanje korisnika skladišta (dijalog 312) ne radi:** „Session state protection violation … P312_KORISNIK_ID“. Novo skladište zato nema korisnika, ne pojavljuje se u izboru skladišta i na njemu se ne može raditi. Zbog toga nisu testirani prijem u maloprodaju (UVM, „Čeka MPC“), nivelacija (NIVM), maloprodajna kalkulacija, prodaja u maloprodaji (PMP) ni povrat MP → VP. Ispravka: stavci P312_KORISNIK_ID postaviti Session State Protection na „Unrestricted“ (ili je puniti u procesu, a ne iz JS-a).
+25. **Broj ugovora ima pogrešnu godinu:** ugovor sa početkom 09.11.2026 dobio je broj UG/0001/**2025** (brojač uzima pogrešnu godinu).
+26. **Narudžbenica kupca po ugovoru prima količinu veću od ugovorene** (2 kad ugovor ima 1) – snima se i zaključava bez upozorenja; tek faktura javlja da po ugovoru ima samo 1.
+
+**Greške – sitnije**
+27. Lista ugovora: KPI („Aktivni ugovori“, „Vrijednost aktivnih“) se ne osvježava kad se zatvori forma ugovora (prikazuje 0 dok se stranica ponovo ne učita).
+28. Lista izlaznih faktura: status fakture („Stornirana“, „U pripremi“) se vidi u koloni Naplata, a kolona Status za sve piše „Za knjiženje“ (i za storniranu i za onu u pripremi).
+29. Narudžbenica: poslije snimanja cijena se prikazuje kao „60000.00“ (bez razdvajanja hiljada), prije snimanja „60,000.00“; kurs na ugovoru „1.“.
+30. Izbor partnera u ugovoru prikazuje prefikse „O:“ / „K:“ bez objašnjenja.
+31. Dijalog „Dodaj korisnike“ ima dugme „Odustani“ (u ostalim dijalozima ukinuto u R19).
+
+### R26 – dopuna 2 (09.11.2026, poslije ispravke dijaloga korisnika skladišta): maloprodaja na MP26
+Dodavanje korisnika skladišta (312) sada radi – greška 24 je otklonjena.
+Novi test zapisi: UVM-000001/MP26, NIVM-000001 i NIVM-000002/MP26, KIF/00007 (stornirana), PMP-000001, PMV-000001/MP26 → UMV-000001/VP001, PR/0001/2026/MP26 + KALK/000001/2026/MP26.
+
+**Radi ispravno**
+- **Prijem u maloprodaju (UVM)** za artikal bez MPC: status „Čeka MPC“, zaključavanje bez MPC javlja „… nema MPC – unesite MPC pa zaključite prijem“; unos MPC 16.380 → marža 17,65 % ((14.000 − 11.900) / 11.900); zaključavanje upisuje u cjenovnik red „MPC sa prijema UVM-000001“ (nabavna 11.900, VPC 14.000, MPC 16.380).
+- **Nivelacija (NIVM)** pri ručnoj promjeni MPC: 16.380 → 17.550 daje NIVM 1.170 KM; 18.720 → 17.550 na 2 komada daje stanje 2 × 17.550 = 35.100.
+- **Prodaja u maloprodaji:** faktura sa MP26 – cijena = MPC bez PDV-a (15.000 + 17 % = 17.550), PDV indikator A5 (gotovinski račun), uz fakturu nastaje PMP-000001, zaključavanje skida zalihu, storno je vraća (17.550).
+- **Povrat MP → VP:** PMV po MPC (17.550) → UMV na VP001 po prosjeku veleprodaje (11.700); razlika 5.850 je RUC / PDV za knjiženje (po dizajnu R23).
+- **Maloprodajna kalkulacija:** prijemnica 2 × 3.400 → zaliha po MPC (2 × 18.720 = 37.440), stvarna nabavna u cjenovniku (3.400), nova MPC 18.720 / VPC 16.000 upisana u cjenovnik.
+
+**Nove greške**
+32. **[VAŽNO] Forma cijene u cjenovniku (p26) pri otvaranju postojećeg reda prikazuje pogrešne cijene:** VPC i MPC = nabavna, marža 0 (npr. red sa nabavnom 11.700 / VPC 22.000 / MPC 25.740 otvara se kao 11.700 / 11.700 / 11.700; isto u maloprodaji). Ako korisnik otvori red i klikne „Ažuriraj“ (npr. samo da promijeni napomenu), VPC i MPC se prepisuju nabavnom cijenom, a u maloprodaji nastaje nivelacija na nabavnu. Vjerovatno uzrok: preračun marže / cijena (R24) se pokreće pri učitavanju forme.
+33. Potvrda pri preuzimanju prenosa u maloprodaju kaže „… odmah se zaključuje (bez mogućnosti izmjena)“, a prijem bez MPC ostaje „Čeka MPC“ – tekst treba prilagoditi.
+34. Poruka „Nivelacija zaliha na 1 maloprodajnih skladišta“ (gramatika) i dvostruka poruka uspjeha u cjenovniku.
+35. Lista dokumenata pamti vrstu i kad se promijeni skladište (na MP26 ostaje izabrana „Prijem povrata iz maloprodaje“, vrsta samo za veleprodaju); „Processing completed.“ na engleskom u formi prijema.
+
+**Ispravljeno u međuvremenu (provjereno):** paginacija na našem jeziku („redovi 1 - 4 od 4“), kolona Grupa na stanju skladišta se popunjava.
+
+### R26 – dopuna 3 (09.11.2026): ugovori, narudžbenice i izlazne fakture – detaljnije
+Fiskalizacija i „Štampa i slanje“ nisu pokretani (šalju podatke van aplikacije).
+Novi test zapisi: UG/0002/2025 (ugovor sa dobavljačem DJORIS TRANSPORT, 10 licenci × 3.200 − 10 %) i aneks UG/0002-1/2025 (u pripremi), PR/0003/2026/VP001 (prijem 2 licence po ugovoru), ND-0002/2026 (otkazana), NK-0001/2026 (zatvorena), AV/0002/2026 + KIF/00009/2026 + AVZ/0002/2026.
+
+**Radi ispravno**
+- **Ugovor sa dobavljačem:** iznos 28.800 (10 × 3.200 − 10 %), zaključavanje → „Važi“; prijemnica po ugovoru preuzima stavke po cijeni sa rabatom (2.880), primljeno 2 / raspoloživo 8 se ažurira.
+- **Aneks:** „Novi aneks“ pravi UG/0002-1/2025 u pripremi, sa stavkama i podacima osnovnog ugovora.
+- **Narudžbenice:** nova kolona „Preuzeto / naručeno (kol.)“ (ND-0001: 3 / 6) i status „Djelimično realizovana“ – greška 21 je otklonjena; otključavanje, otkazivanje (ND-0002 → „Otkazana“) i zatvaranje (NK-0001 → „Zatvorena“, ostatak se otkazuje).
+- **Avansna faktura:** PDV indikator se sam postavlja na „primljeni avansi“ (B4), 300 + 17 % = 351, zaključena.
+- **Konačna faktura sa avansom:** usluga 10 × 50 − 10 % = 450 + PDV = 526,50; „Kupac ima raspoloživ avans: 351,00“, „Dodaj avans“ predlaže 351, „Za uplatu (umanjeno za avanse)“ 175,50; zaključavanje pravi AVZ/0002/2026; otključavanje i ponovno zaključavanje ne prave drugi AVZ.
+- **Knjižna obavijest:** izbor fakture na koju se odnosi, „Povrat robe na skladište“, količina se sama pretvara u negativnu (−1 × 22.000).
+- **Lista izlaznih faktura:** stornirana faktura sada ima status „Stornirana“ u koloni Status – greška 28 je otklonjena za storno.
+
+**Nove greške**
+36. **[VAŽNO] Aneks se ne može snimiti kad se promijene stavke:** izmjena količine (10 → 15) i „Snimi“ javlja „Session state protection violation … P71_IZNOS“ (provjereno i ručnim unosom u tabelu). Ista vrsta greške kao ranije na 312 – stavci P71_IZNOS (iznos koji se računa iz stavki) treba ukloniti zaštitu ili je računati u procesu.
+37. **[VAŽNO – podešavanje] Knjižna obavijest se ne može snimiti:** „Nije definisan brojač za vrstu KO u 2026. godini. Podesite numeraciju dokumenata.“ Poruka je jasna, ali skripta koja uvodi vrste izlaznih faktura treba da napravi brojače (KO, KZ …) za tekuću godinu, kao za ostale vrste. Vjerovatno isti uzrok kao greška 25 (ugovori dobijaju broj sa 2025): brojač UG postoji samo za 2025.
+38. Narudžbenica kupca NK-0001 (zaključena, sa storniranom fakturom) nema dugme „Otključaj“, a poruka na formi kaže „mijenja se poslije otključavanja“ – ili dodati dugme ili promijeniti tekst (navesti zašto se ne može otključati).
+39. Otkazana / zatvorena narudžbenica i dalje prikazuje pun „Ostatak KM“ (9.000 / 114.000) – ostatak je otkazan, pa bi trebalo 0 ili oznaka „otkazano“.
+40. Ugovor sa dobavljačem: „Fakturisano / Realizacija“ prati samo ulazne fakture – primljena roba po ugovoru (prijemnica 5.760) se ne vidi u realizaciji ugovora; dodati „Primljeno“.
+41. Engleski tekstovi: „Drag and Drop Files / Select or drop files here. / Choose Files“ (dokumentacija ugovora), čitaču ekrana „3 matches found“.
+42. Knjižna obavijest sa povratom robe: pomoćni tekst ispod stavki i dalje kaže „roba se razdužuje“ (treba „vraća na skladište“); stavke fakture na koju se odnosi se ne nude za preuzimanje.
+
+## Test Osnovna sredstva – dorada R36f (19.11.2026)
+Test na DEV 1290 (firma Đoris, korisnik djoris_admin), u pregledaču. Samo test – kod nije mijenjan. Test zapisi imaju opis „TEST R26“.
+
+**Test podaci na DEV-u:**
+- OPS-0001/2026 (31.10.2026):
+  - A server 25.1.1-00005 (nabavna 12.000, ispravka 2.000);
+  - B stolica 29.1.1-00001 (1.000 / 200);
+  - C laptop 25.1.2-00009 (2.400 / 400);
+  - D monitor 25.1.3-00001 (600 / 0).
+- OPN-0001/2026: prenos A sa 001 na 004, sa Ristanović na Test Test.
+- OOT-0001/2026: otpis B.
+- OPR-0001/2026: prodaja C po KIF/00010 za 2.500. Stornirana sa OPR-0002/2026, pa je C ponovo aktivan.
+- OPP-0001/2026: popis MT 001. Iz njega nastali OMN-0001/2026 (manjak D) i OVS-0001/2026 (višak E „TEST R26 višak printer E“, 25.1.1-00006, 500 KM, status „Revers kod korisnika“).
+- OAM-0001/2026: amortizacija 11/2026, iznos 200,00.
+- OOT-0002/2026: otpis A sa datumom 01.12.2026.
+- OPS-0002/2026 (uvoz iz Excel-a): G monitor 25.1.3-00002 (800 / 160) i I monitor 25.1.3-00050 (1.200 / 100,50).
+- ODF-0001/2026: laptop F po fakturi NABAVKA OPREME, 1.500 KM. Storniran sa ODF-0002/2026, pa je raspoloživo na fakturi ponovo 130.000.
+
+### Radi ispravno
+- **Početno stanje (OPS):**
+  - unos u tabeli;
+  - vijek se preuzima iz grupe (60 / 108);
+  - inventurni broj se dodjeljuje automatski po klasi;
+  - zbirovi su tačni (16.000 / 2.600 / 13.400);
+  - zaključavanje upisuje sredstva u registar.
+- **Prenos (OPN):** prikaz „staro → novo“ za mjesto troška i radnika; registar poslije zaključavanja pokazuje 004 / Test Test.
+- **Otpis (OOT) i prodaja (OPR):**
+  - vrijednosti se uzimaju iz analitike;
+  - „Rasporedi prodajnu vrijednost“ radi (2.500 → dobitak 500);
+  - zatvoreno sredstvo ne ulazi u popis ni u obračun.
+- **Storno OPR:** nastaje OPR-0002/2026, a sredstvo C se vraća u registar i na karticu.
+- **Demontaža (ODM):** jasna poruka za sredstvo koje nije nastalo donosom iz skladišta: „… povrat u skladište nije moguć (koristite otpis)“.
+- **Popis (OPP):**
+  - lista se puni iz registra po obuhvatu;
+  - „Označi nepopisane kao pronađene“ radi;
+  - „Nije pronađeno“ radi;
+  - „Dodaj višak“ radi;
+  - zaključavanje pravi OMN i OVS u pripremi.
+- **Amortizacija (OAM):**
+  - period se predlaže sam;
+  - 11/2026 = 200,00, samo za A (12.000 / 60), na novom mjestu troška 004;
+  - nova sredstva počinju od sljedećeg mjeseca;
+  - zatvorena sredstva se ne obračunavaju;
+  - probni obračun za 12/2026 (obrisan) nadoknađuje propušteni novembar za C (80 = 2 × 40);
+  - brisanje obračuna u pripremi radi.
+- **Zatvaranje poslije OAM:** OOT za A sa datumom 01.12.2026 se zaključava, jer je amortizacija za novembar obračunata.
+- **Donos po ulaznoj fakturi (ODF):**
+  - izbor ulazne fakture sa raspoloživim iznosom;
+  - novo sredstvo sa raspodjelom iznosa iz fakture;
+  - zaključavanje;
+  - storno vraća raspoloživo na fakturi.
+- **Uvoz početnog stanja iz Excel-a:**
+  - ako bilo koji red ima grešku, ništa se ne upisuje i javlja se broj reda;
+  - prazan inventurni broj se dodjeljuje sam (25.1.3-00002);
+  - datum kao Excel datum i kao tekst, vijek, ispravka, rezidualna i zajednički identifikator se preuzimaju.
+- **Otključavanje amortizacije:** odbija se kad poslije postoji zaključen dokument („… koristite storno“).
+- **Zajednički identifikatori (277):**
+  - provjera geo koordinata;
+  - provjera duplikata šifre;
+  - nadređeni identifikator (sam sebe nije ponuđen);
+  - brisanje identifikatora bez sredstava.
+- **Promjena statusa (p290):**
+  - za „Revers kod korisnika“ napomena je obavezna i poruka je jasna;
+  - status, datum i napomena vide se u registru i u izvještaju.
+- **Kartica (288)** i **izvještaji (289)** (Registar na dan, Kretanje OS, Amortizacija za period, Rezultati popisa, Sredstva po statusu): učitavaju se, a iznosi se slažu sa dokumentima. Kretanje 01.01.–31.12.2026: nabavna 28.002,77 − 13.600 = 14.402,77, ispravka 2.600 + 200 − 2.400 = 400.
+
+### Greške – važne
+1. **Poruka o grešci nestaje nakon 1–2 sekunde.** Odnosi se na zaključavanje, otključavanje i uvoz. Poruka postoji i tačna je, na primjer:
+   - „Za sredstvo TEST R26 laptop C nije obračunata amortizacija zaključno sa 11.2026 – prvo obračunajte amortizaciju“;
+   - „Poslije ovog dokumenta zaključen je dokument OOT-0002/2026 … koristite storno“.
+
+   Ali se zatvori sama prije nego što korisnik stigne da je pročita, pa izgleda kao da se ništa nije desilo. Greška treba da ostane na ekranu dok je korisnik ne zatvori.
+   *(Ispravka ranijeg nalaza: provjera radi i poruka postoji, samo prebrzo nestaje.)*
+2. **Višak iz popisa se ne prenosi u OVS.** OVS-0001/2026 nastaje prazan (0 sredstava), pa se sredstvo mora ponovo unijeti ručno. Ni klasa upisana kod viška se ne čuva: u „Rezultatima popisa“ grupa je „-“.
+3. **Dokumenti unazad poslije zaključene amortizacije su dozvoljeni.**
+   - Storno OPR-0001 (prodaja u novembru) prošao je iako je OAM 11/2026 zaključen.
+   - Početno stanje OPS-0002 sa datumom 31.10. zaključeno je poslije OAM 11/2026.
+   - Posljedica: OAM 11/2026 više ne odgovara stanju, jer tim sredstvima nedostaje amortizacija za novembar. Sljedeći obračun to nadoknađuje (C: 80 umjesto 40), ali novembar ostaje pogrešan.
+   - Prijedlog: odbiti, ili tražiti da se OAM prvo otključa.
+4. **Uvoz iz Excel-a:**
+   - **Inventurni broj:** kolona A prima samo redni broj (50). Pun broj kakav se vidi u registru (25.1.3-00050) odbija se porukom „Neispravan broj: 25.1.3-00050“. Treba prihvatiti oba oblika, ili u uputstvu i poruci napisati da se upisuje samo redni broj.
+   - **Broj reda u poruci je veći za 1:** greška u 3. redu fajla prijavljuje se kao „Red 4“ (`l_red := x.line_number + 1`, a line_number već broji red naslova).
+5. **Lista dokumenata za OPN:** kolona Stavki pokazuje 2 (sredstvo je jedno), a Nabavna / Ispravka 0,00 (dokument ima 12.000 / 2.000).
+6. **OPR: obavezna „Izlazna faktura“ se ne provjerava kod „Dodaj“.** Dokument se snima bez nje. Izbor fakture nudi sve izlazne fakture.
+
+### Greške – sitnije / izgled
+7. **Otpis (OOT):** kolona „Dobitak / gubitak“ je prazna (očekivano −800).
+8. **Predznak u listi dokumenata:** za OOT / OPR / OMN vrijednosti su negativne, a u zaglavlju dokumenta pozitivne.
+9. **Datum u budućnosti:** dokument sa budućim datumom (OOT 01.12.2026) se zaključava, a registar odmah pokazuje sredstvo kao „Zatvoreno“. Izvještaj „Registar na dan 19.11.“ ga, ispravno, prikazuje kao aktivno. Treba odlučiti da li je budući datum dozvoljen.
+10. **Obračun amortizacije, kolona „Mjeseci“:** kod nadoknade piše 1, iako je obračunato za 2 mjeseca (C: 80,00).
+11. **Rezultati popisa:**
+    - za sredstvo sa manjkom piše „Status u registru: U upotrebi“ i sadašnja vrijednost 0,00 (u trenutku popisa bila je 600);
+    - redovi nisu poredani po Rb. (5, 6, 1, 2 …).
+12. **Popis:**
+    - obuhvat se prikazuje kao „001 - Direkcija za tehniku · · - · -“;
+    - na zaključenom popisu i dalje stoji uputstvo za unos.
+13. **OVS:** u tabeli dokumenta inventurni broj se prikazuje kao „6“, a u registru je ispravno 25.1.1-00006.
+14. **Kartica:** red storna se zove „Prodaja OS“, bez oznake da je storno.
+15. **Lista dokumenata:** ne osvježava se dok je dijalog dokumenta otvoren.
+16. **Izbor vrste (p280):** nema ODI ni OPP.
+17. **Format broja dokumenta:** ODS-0003/2026 i ODS/0002/2026.
+18. **Prenos (OPN):** prikazuje kolone Prodajna vrijednost i Dobitak / gubitak, koje kod prenosa nemaju smisla.
+19. **Brojevi i jezik:**
+    - zaglavlje dokumenta piše 4.395,07, a tabele 4,395.07;
+    - na engleskom ostalo: „Report Total:“, „Sum :“, „Confirmation“, „Grid in edit mode…“, „Help for …“.
+20. **Vrijeme i gramatika:** „zaključio … 14:21“ je vrijeme u UTC (lokalno 15:21); „1 sredstava“ / „4 sredstava“.
+21. **Klase (p116):** test podaci „34-34 rrtr - ztetet“ i stope 20,001 / 20,002 – očistiti.
+
+### Dodatno – sitnije (drugi dio testa)
+- **Prikaz inventurnog broja:** u tabeli dokumenta (OPS, OVS) prikazuje se samo redni broj („2“, „50“, „6“), a u registru pun broj (25.1.3-00002).
+- **Zaglavlje dokumenta se ne osvježava:** poslije uvoza iz Excel-a ili dodavanja sredstva u ODF zaglavlje i dalje piše „0 sredstava · nabavna 0,00“ dok se dokument ne snimi.
+- **Storniran ODF:** u redu fakture i dalje stoje akcije „Raspodijeli srazmjerno“ i „Ukloni“.
+- **Brojevi dokumenata:** obrisani dokument troši broj (OOT-0003 obrisan, sljedeći je OOT-0004), pa nastaju rupe u numeraciji.
+- **Identifikator:** poruka za geo širinu je na engleskom („must be a number between -90.0000000 and 90.0000000“); koordinate se prikazuju sa 7 decimala.
+- **Popisna lista:** za sredstvo sa manjkom (D) piše „Status u registru: U upotrebi“, a sredstvo je zatvoreno.
+
+### Nije testirano
+- ODI (preskočeno po dogovoru);
+- ODM za sredstvo nastalo iz skladišta: laptopi iz ODS su podaci drugog testa, nisam ih dirao.
+
+## Test 25.11.2026 – svi moduli (Claude, grana claude/test-r26)
+- Samo test, kod nije mijenjan. Dnevnik: `v2/docs/test-2026-11-25-rezultati.md`.
+- Popunjen test plan i izvještaj o greškama (30 nalaza, 9 × P1) predati korisniku (folder Testiranje).
+- Najvažnije P1: ORK neočekivana greška; storno ORS/OSJ nemoguć; popis pogrešno knjig. stanje (000003/VP001); brisanje partnera sa dokumentima; KUF iz kalkulacije se otključava; KO se ne snima; brisanje plaćene IF u pripremi; fizičko lice se ne snima; dupli konta u LOV-u.
+
+## ERP test 29.11.2026 (Claude, grana claude/test-r26)
+- Samo test, kod nije mijenjan. Katalog: `v2/docs/test-2026-11-29-katalog.md`, nalazi: `v2/docs/test-2026-11-29-erp.md`.
+- 7 × P1: lost update na formama; SB i JM se mijenjaju na artiklu sa prometom; otključavanje ulaza → negativno stanje; `apex.message.showErrors` override u finansije-ui.js puca (tihe greške, Proizvodnja); normativ stavke se ne snimaju; zaključeni IRI-0001 vraćen u pripremu bez traga.
+
+- 29.11.2026 (claude/test-r26): Test R60 – narudžbenice, ugovori, investicije, stavke/partneri, zalihe; nalazi E-20…E-36 (1×P1 ITP se ne otvara – HTTP 400). Dnevnik: v2/docs/test-2026-11-29-r60.md. Bez izmjena koda.
+- 29.11.2026 (claude/test-r26): Test R60b – avansi, UF u EUR, OS otpis, cjenovnici, skladišta, maloprodaja, predračun-rezervacija; nalazi E-37…E-48 (3×P2). Dnevnik dopunjen. Bez izmjena koda.
+- 29.11.2026 (claude/test-r26): Test R60c – kalkulacija sa zavisnim troškovima, PDB/KO povrati, nivelacija, popis, revers/ISI; nalazi E-49…E-58 (1×P2). Bez izmjena koda.
+- 30.11.2026 (claude/test-r26): Test R60d – sitni inventar (RSZ/RSR), SB na stanju, FDK, PVI/UVI, storno plaćene fakture, istekli predračun, istorija cijena, korisnici skladišta, OS izmjena podataka, ODS; nalazi E-59…E-66 (2×P2). Bez izmjena koda.
+- 30.11.2026 (claude/test-r26): Test R60e – aneks/raskid ugovora, narudžba kupca, KO, trebovanje, zaključan period, sigurnost, izvodi; nalazi E-67…E-76 (2×P1: KO se ne zaključuje – regresija; stranica Izvodi u petlji). Bez izmjena koda.
+
+### Test R60g (30.11.2026) – nastavak ERP testa (claude/test-r26)
+- Testirano:
+  - MP kalkulacija bez fakture;
+  - ulazni avans, knjižno odobrenje i knjižno zaduženje dobavljača;
+  - popis sitnog inventara u upotrebi;
+  - ZSA, REZ, PST, PIV/UIV, RSV/RSVP, PSI.
+- Nove greške E-77 – E-86. Najvažnije:
+  - E-83 (P2): MP kalkulacija bez KUF-a ignoriše vrijednost prijemnice;
+  - E-77 (P2): PST usred godine na skladištu sa prometom;
+  - E-78 (P2): PSI prezadužuje robu sa reversa.
+- Dnevnik: v2/docs/test-2026-11-29-r60.md. Kod aplikacije nije mijenjan.
+
+### Test R60h (30.11.2026) – dodatni slučajevi (claude/test-r26)
+- Testirano:
+  - storno UF sa vezama;
+  - drugo knjižno odobrenje;
+  - uračunavanje i storno ulaznog avansa;
+  - brisanje matičnih podataka;
+  - datumi;
+  - decimalne količine.
+- Nove greške E-87, E-88, E-90 – E-92. Najvažnije:
+  - E-87, E-88 (P2): storno UF sa aktivnim KO/uplatom i storno iskorištenog ulaznog avansa.
+- E-85 je povučen (nije greška). Brisanje partnera sa dokumentima isključeno iz nalaza (rješava se FK u bazi).
+- Rad je prekinut istekom sesije.
